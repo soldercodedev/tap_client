@@ -1,0 +1,184 @@
+/* TAP Beta Client - app layout on top of the shared Obsidian design system.
+   obsidian.css is copied verbatim from theme/ and is never edited here. This file only holds
+   the shell overrides (no sidebar, squarer corners) and the three pieces the theme has no
+   component for: the splash, the hero, and the toast. Rows, buttons, dots, switches, and the
+   type scale all come straight from obsidian.css. */
+
+/* ============================ SHELL ============================ */
+
+/* Single-column window: the theme's grid reserves a 210px sidebar this app has no use for. */
+.window.solo {
+  grid-template-columns: 1fr;
+  grid-template-rows: 44px 1fr 26px;
+  grid-template-areas: "header" "content" "footer";
+}
+.window { user-select: none; }
+.content.solo { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+/* Never let a short window squash the rows: the content area scrolls instead. This also keeps
+   the measured height honest for the window auto-fit in main.js. */
+.content.solo > * { flex: 0 0 auto; }
+
+/* The in-game frames are squarer than the theme's 8px default. */
+.card, .btn, .tile, .path-chip, .hero, .rows { border-radius: 4px; }
+
+/* Buttons read as outlined controls here, matching the in-game panels. */
+.btn { border: 1px solid var(--border); background: var(--card); }
+.btn:hover { border-color: var(--accent); background: var(--hover); }
+.btn.primary { border-color: var(--accent); }
+.btn.ghost { background: var(--bg); }
+.btn.ghost:hover { background: var(--hover); }
+.btn.sm { height: 24px; padding: 0 11px; font-size: 11px; }
+
+/* Header: the theme draws a masked div for the logo; ours is a real image. */
+.header .logo {
+  width: 22px; height: 22px;
+  border-radius: 0;
+  background: none;
+  -webkit-mask: none;
+  object-fit: contain;
+}
+.header .beta { font-size: 12px; color: var(--subtext); }
+
+/* Footer doubles as the action bar so the content area stays free of chrome. */
+.foot-actions { display: flex; align-items: center; gap: 9px; }
+.linkbtn {
+  font-family: inherit; font-size: 11px; color: var(--subtext);
+  background: none; border: none; padding: 0; cursor: pointer;
+}
+.linkbtn:hover { color: var(--accent-header); }
+.footer .sep { color: var(--border); }
+
+/* ============================ HERO ============================ */
+/* One card carrying whatever needs attention right now. There is never more than one, so the
+   old "up to date" banner stacked above a numbered step list is gone. */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 16px;
+  align-items: center;
+  padding: 18px 18px 18px 20px;
+  background: var(--accent-08);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, var(--accent) 45%);
+}
+.hero::before {
+  content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
+  width: 3px; border-radius: 2px; background: var(--accent);
+}
+.hero-main { min-width: 0; }
+.hero-eyebrow {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--accent); margin-bottom: 7px;
+}
+.hero-title {
+  font-size: 20px; color: var(--text);
+  display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+}
+.hero-sub { font-size: 12px; color: var(--subtext); margin-top: 7px; }
+.hero-actions { display: flex; gap: 8px; align-items: center; }
+
+/* installed -> available, dim on the left, bright on the right */
+.v-from { font-size: 16px; color: var(--subtext); }
+.v-arr { font-size: 13px; color: var(--border); }
+.v-to { color: var(--accent-header); }
+
+/* Calm resting state: nothing to do, so it drops to a single quiet line. */
+.hero.calm {
+  padding: 13px 16px;
+  background: rgba(33, 135, 84, 0.07);
+  border-color: color-mix(in srgb, var(--border) 60%, var(--success) 40%);
+}
+.hero.calm::before { background: var(--success); }
+.hero.calm .hero-title { font-size: 15px; color: #7FD9A6; }
+.hero.calm .hero-sub { margin-top: 3px; }
+.ok-check { color: var(--success); }
+
+/* Something is wrong or blocked (offline, no beta access). */
+.hero.warn {
+  background: rgba(184, 120, 51, 0.07);
+  border-color: color-mix(in srgb, var(--border) 60%, var(--warning) 40%);
+}
+.hero.warn::before { background: var(--warning); }
+.hero.warn .hero-eyebrow { color: var(--warning); }
+
+/* What's new: the pending build's changelog, only ever shown with a pending update. */
+.whatsnew {
+  grid-column: 1 / -1;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid rgba(51, 53, 59, 0.8);
+}
+.wn-h {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--subtext); margin-bottom: 7px;
+}
+.wn-b {
+  font-size: 11px; color: var(--subtext); line-height: 1.55;
+  max-height: 112px; overflow-y: auto; padding-right: 8px;
+  user-select: text;
+}
+.wn-b p { margin: 0 0 6px; }
+.wn-b ul { margin: 0 0 6px; padding-left: 16px; }
+.wn-b li { margin-bottom: 4px; }
+.wn-b b { color: var(--text); font-weight: 500; }
+.wn-b > :last-child { margin-bottom: 0; }
+.wn-b::-webkit-scrollbar { width: 6px; }
+.wn-b::-webkit-scrollbar-track { background: transparent; }
+.wn-b::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ============================ STANDING ROWS ============================ */
+/* Account, folder, and sharing. Same three rows in the same order forever - no step numbers,
+   no reordering as setup progresses. */
+
+.rows {
+  border: 1px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
+}
+.rows .row { padding: 11px 13px; border-radius: 0; gap: 11px; }
+.rows .row + .row { border-top: 1px solid rgba(51, 53, 59, 0.6); }
+.rows .row .rs { margin-top: 3px; }
+.rows .row .rs.mono {
+  font-family: "Cascadia Code", Consolas, monospace;
+  word-break: break-all; user-select: text;
+}
+.rows .row .rs.unset { color: var(--danger-btn-text); }
+/* A bare .dot has no colour in the theme, so give it a resting one - then restate the status
+   colours, which would otherwise lose to this rule on equal specificity. */
+.rows .dot { flex: 0 0 auto; background: var(--neutral); }
+.rows .dot.ok { background: var(--success); }
+.rows .dot.warn { background: var(--warning); }
+.rows .dot.err { background: var(--danger); }
+
+.consent { padding: 0 2px; line-height: 1.5; }
+
+/* ============================ SPLASH ============================ */
+
+#splash {
+  position: fixed; inset: 0; z-index: 50;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  transition: opacity 0.25s ease;
+}
+#splash.hidden { opacity: 0; pointer-events: none; }
+.splash-logo {
+  width: 220px; max-width: 52%; height: auto; display: block;
+  animation: splashpulse 1.7s ease-in-out infinite;
+}
+.splash-msg { font-size: 12px; color: var(--subtext); }
+@keyframes splashpulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+
+/* ============================ TOAST ============================ */
+
+#toast {
+  position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%) translateY(6px);
+  max-width: 78%; padding: 9px 14px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px;
+  font-size: 12px; opacity: 0; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 60;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.ok { border-left-color: var(--success); }
+#toast.err { border-left-color: var(--danger); }

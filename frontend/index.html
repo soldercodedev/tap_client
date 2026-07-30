@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Twisted's Addon Platform Beta Client</title>
+  <link rel="stylesheet" href="./src/obsidian.css" />
+  <link rel="stylesheet" href="./src/app.css" />
+</head>
+<body>
+  <!-- splash / loading overlay -->
+  <div id="splash">
+    <img class="splash-logo" src="./src/tap-logo-full.png" alt="Twisted's Addon Platform" />
+    <div class="splash-msg" id="splash-msg">Starting up...</div>
+  </div>
+
+  <div class="window solo">
+    <!-- header (drag handle) -->
+    <div class="header">
+      <img class="logo" src="./src/tap-logo-small.png" alt="" />
+      <div class="title"><b>Twisted's</b> Addon Platform <span class="beta">Beta</span></div>
+      <div class="spacer"></div>
+      <button class="winbtn" data-act="min" title="Minimize">&#8211;</button>
+      <button class="winbtn close" data-act="close" title="Close">&#10005;</button>
+    </div>
+
+    <div class="content solo">
+      <!-- The hero is the one thing that matters right now: sign in, set a folder, install an
+           update, or a quiet "up to date". Rendered wholesale by main.js. -->
+      <div id="hero"></div>
+
+      <!-- Standing state. Always the same three rows in the same order, whatever the hero says. -->
+      <div class="rows">
+        <div class="row">
+          <span class="dot" id="acct-dot"></span>
+          <div class="row-main">
+            <div class="rt">Account</div>
+            <div class="rs" id="acct-sub">Not signed in.</div>
+          </div>
+          <button class="btn ghost sm" id="acct-btn" data-act="login">Sign in</button>
+        </div>
+
+        <div class="row">
+          <span class="dot" id="path-dot"></span>
+          <div class="row-main">
+            <div class="rt">WoW folder</div>
+            <div class="rs mono" id="path-text">Not set</div>
+          </div>
+          <button class="btn ghost sm" data-act="detect" title="Find it automatically">Detect</button>
+          <button class="btn ghost sm" data-act="browse">Browse</button>
+        </div>
+
+        <div class="row">
+          <span class="dot" id="share-dot"></span>
+          <div class="row-main">
+            <div class="rt">Share run history</div>
+            <div class="rs" id="share-sub"></div>
+          </div>
+          <button class="btn ghost sm" id="share-now" data-act="share-now">Share now</button>
+          <label class="switch" title="Share your Mythic Ledger runs">
+            <input type="checkbox" id="tg-share" />
+            <span class="track"></span><span class="knob"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="consent t-caption">
+        Shared runs contain no raw combat logs and are never posted publicly. They are used only to
+        improve the Mythic Ledger scoring baselines.
+      </div>
+    </div>
+
+    <!-- footer -->
+    <div class="footer">
+      <span class="name">Twisted's Addon Platform</span>
+      <span class="foot-actions">
+        <button class="linkbtn" data-act="refresh">Check for updates</button>
+        <span class="sep">&middot;</span>
+        <button class="linkbtn" data-act="portal">Web portal</button>
+      </span>
+      <span class="ver" id="footer-ver"></span>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="./src/main.js" type="module"></script>
+</body>
+</html>

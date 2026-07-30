@@ -1,0 +1,23 @@
+# Build output - nothing compiled belongs in the repo.
+*.exe
+*.exe~
+*.syso
+build/bin/
+build/windows/installer/tmp/
+
+# Frontend: dependencies and the Vite bundle are both reproducible from source.
+# Note: main.go embeds frontend/dist with //go:embed, so the frontend must be built before a
+# bare `go build` / `go vet` / `go test` works on a fresh clone. See the README. A keepfile is
+# not an option, because Vite empties the output directory on every build.
+node_modules/
+frontend/dist/
+frontend/package.json.md5
+
+# Local client config, if anyone ever copies one into the tree for testing.
+client-config.json
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

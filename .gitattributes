@@ -1,0 +1,24 @@
+# Normalise line endings so the repo is consistent across Windows/macOS/Linux clones.
+# Text files are stored with LF; binary assets are never touched.
+* text=auto eol=lf
+
+*.go   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.js   text eol=lf
+*.ts   text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.txt  text eol=lf
+*.nsi  text eol=lf
+*.nsh  text eol=lf
+
+# Windows build tooling expects CRLF.
+*.manifest text eol=crlf
+
+# Binary assets - keep byte-for-byte.
+*.ttf   binary
+*.woff2 binary
+*.png   binary
+*.ico   binary
+*.plist binary
