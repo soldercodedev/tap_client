@@ -14,10 +14,10 @@
     !define INFO_PRODUCTNAME "Twisted's Addon Platform Beta Client"
 !endif
 !ifndef INFO_PRODUCTVERSION
-    !define INFO_PRODUCTVERSION "1.2.0"
+    !define INFO_PRODUCTVERSION "1.2.1"
 !endif
 !ifndef INFO_COPYRIGHT
-    !define INFO_COPYRIGHT "Copyright Â© 2026 Twistedfury"
+    !define INFO_COPYRIGHT "Copyright © 2026 Twistedfury"
 !endif
 !ifndef PRODUCT_EXECUTABLE
     !define PRODUCT_EXECUTABLE "${INFO_PROJECTNAME}.exe"

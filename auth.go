@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -35,6 +36,12 @@ func (a *App) Login() Result {
 	sum := sha256.Sum256([]byte(verifier))
 	challenge := hex.EncodeToString(sum[:])
 
+	// A per-attempt state, carried in the callback URL itself so the portal round-trips it for
+	// free (it appends "code=" to whatever cb it was handed). Without it, any page in any browser
+	// on this machine could spray the loopback port range with a code of its choosing while the
+	// listener is open, and the first arrival would win the buffered channel below.
+	state := randHex(16)
+
 	// One-shot loopback listener on an ephemeral port.
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -44,6 +51,11 @@ func (a *App) Login() Result {
 	codeCh := make(chan string, 1)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/done", func(w http.ResponseWriter, r *http.Request) {
+		// Only accept the callback this attempt asked for; ignore anything else that finds the port.
+		if subtle.ConstantTimeCompare([]byte(r.URL.Query().Get("state")), []byte(state)) != 1 {
+			http.Error(w, "unexpected callback", http.StatusBadRequest)
+			return
+		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write([]byte(closeTabHTML))
 		select {
@@ -55,7 +67,7 @@ func (a *App) Login() Result {
 	go srv.Serve(ln)
 	defer srv.Close()
 
-	cb := fmt.Sprintf("http://127.0.0.1:%d/done", port)
+	cb := fmt.Sprintf("http://127.0.0.1:%d/done?state=%s", port, state)
 	loginURL := base + "/auth/discord/login?client=desktop" +
 		"&cb=" + url.QueryEscape(cb) +
 		"&challenge=" + challenge

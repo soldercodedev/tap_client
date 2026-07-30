@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -107,10 +108,46 @@ func (p *Portal) Manifest() (portal.Manifest, error) {
 	return m, json.NewDecoder(resp.Body).Decode(&m)
 }
 
+// artifactURL turns a server-relative artifact path from the manifest into an absolute URL on the
+// configured portal host.
+//
+// The manifest is server-supplied, so the path is resolved and re-checked rather than concatenated.
+// Plain concatenation lets a value like "@evil.example/x" or "//evil.example/x" extend the URL's
+// authority instead of its path, which would send the bearer token to another host.
+func (p *Portal) artifactURL(relURL string) (string, error) {
+	if !strings.HasPrefix(relURL, "/") || strings.HasPrefix(relURL, "//") {
+		return "", fmt.Errorf("refusing artifact path %q: not server-relative", relURL)
+	}
+	base, err := url.Parse(p.base)
+	if err != nil {
+		return "", fmt.Errorf("bad portal URL %q: %w", p.base, err)
+	}
+	ref, err := url.Parse(relURL)
+	if err != nil {
+		return "", fmt.Errorf("bad artifact path %q: %w", relURL, err)
+	}
+	if ref.Scheme != "" || ref.Host != "" || ref.User != nil {
+		return "", fmt.Errorf("refusing artifact path %q: names a host", relURL)
+	}
+	out := base.ResolveReference(ref)
+	if out.Scheme != base.Scheme || out.Host != base.Host {
+		return "", fmt.Errorf("refusing artifact path %q: resolves off-host", relURL)
+	}
+	return out.String(), nil
+}
+
 // DownloadVerified downloads a server-relative artifact URL and checks its SHA-256. The client
 // download is public; the addon download requires a beta session - both send the bearer token.
+// A missing checksum is a hard error: nothing is ever installed unverified.
 func (p *Portal) DownloadVerified(relURL, wantSHA string) ([]byte, error) {
-	req, err := http.NewRequest(http.MethodGet, p.base+relURL, nil)
+	if wantSHA == "" {
+		return nil, fmt.Errorf("refusing download: no checksum published for this artifact")
+	}
+	abs, err := p.artifactURL(relURL)
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequest(http.MethodGet, abs, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -131,11 +168,9 @@ func (p *Portal) DownloadVerified(relURL, wantSHA string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if wantSHA != "" {
-		got := sha256.Sum256(data)
-		if hex.EncodeToString(got[:]) != strings.ToLower(wantSHA) {
-			return nil, fmt.Errorf("checksum mismatch - download corrupted, not applying")
-		}
+	got := sha256.Sum256(data)
+	if hex.EncodeToString(got[:]) != strings.ToLower(wantSHA) {
+		return nil, fmt.Errorf("checksum mismatch - download corrupted, not applying")
 	}
 	return data, nil
 }
